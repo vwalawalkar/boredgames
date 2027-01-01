@@ -1,50 +1,54 @@
-export const TOTAL_TRACK_STEPS = 51; // 0 to 51 on the shared track
+// game.js
+import { MAIN_TRACK, HOME_COLUMNS, BASE_SPOTS } from './board.js';
 
-export function createInitialGameState() {
-    return {
-        status: "lobby", // "lobby" | "playing" | "finished"
-        currentTurn: 0,
-        lastRoll: null,
-        hasRolled: false,
-        winner: null,
-        players: [null, null, null, null] // 4 slots
-    };
-}
+export const SLOT_COLORS = ['red', 'green', 'yellow', 'blue'];
+export const START_OFFSETS = [0, 13, 26, 39];
 
-export function createPlayerTokens(slotIndex) {
-    // Each player starts with 4 tokens in their yard (position: -1)
-    return [
-        { id: 0, pos: -1 },
-        { id: 1, pos: -1 },
-        { id: 2, pos: -1 },
-        { id: 3, pos: -1 }
-    ];
+export function createInitialState() {
+  return {
+    phase: 'lobby', // 'lobby' | 'playing' | 'won'
+    currentSlot: 0,
+    dice: null,
+    rolled: false,
+    slots: SLOT_COLORS.map(color => ({
+      color,
+      claimed: false,
+      name: '',
+      tokenId: color,
+      tokens: [-1, -1, -1, -1] // -1 = base, 0..50 = track steps, 51..55 = home stretch, 56 = finished
+    }))
+  };
 }
 
 export function rollDice() {
-    return Math.floor(Math.random() * 6) + 1;
+  return Math.floor(Math.random() * 6) + 1;
 }
 
-export function canMoveToken(token, roll) {
-    // Must roll a 6 to leave the yard
-    if (token.pos === -1) return roll === 6;
-    // Cannot overshoot the final home goal (57)
-    if (token.pos + roll > 57) return false;
-    return true;
+export function canMoveToken(progress, dice) {
+  if (progress === 56) return false; // Already finished
+  if (progress === -1) return dice === 6;
+  return progress + dice <= 56;
 }
 
-export function getNextTurn(currentTurn, players, lastRoll) {
-    // Rolling a 6 grants an extra turn
-    if (lastRoll === 6) return currentTurn;
+export function getTokenCoordinates(slotIndex, color, progress, tokenIndex) {
+  if (progress === -1) return BASE_SPOTS[color][tokenIndex];
+  if (progress === 56) return [7, 7]; // Center
+  if (progress >= 51) return HOME_COLUMNS[color][progress - 51];
 
-    let next = (currentTurn + 1) % 4;
-    // Skip unclaimed slots
-    while (!players[next] || !players[next].claimed) {
-        next = (next + 1) % 4;
-    }
-    return next;
+  const trackIndex = (START_OFFSETS[slotIndex] + progress) % MAIN_TRACK.length;
+  return MAIN_TRACK[trackIndex];
 }
 
-export function checkWinCondition(player) {
-    return player.tokens.every(t => t.pos === 57);
+export function getNextTurnSlot(state) {
+  let next = (state.currentSlot + 1) % 4;
+  for (let i = 0; i < 4; i++) {
+    if (state.slots[next].claimed) return next;
+    next = (next + 1) % 4;
+  }
+  return state.currentSlot;
+}
+
+export function checkAllPlayersWon(state) {
+  const active = state.slots.filter(s => s.claimed);
+  return active.length > 0 && active.every(s => s.tokens.every(t => t === 56));
 }
