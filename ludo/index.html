@@ -1,48 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ludo Master</title>
-  <link rel="stylesheet" href="styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Co-op Ludo</title>
+    <!-- File 1 & File 2 -->
+    <link rel="stylesheet" href="1_board.css">
+    <link rel="stylesheet" href="2_tokens.css">
 </head>
 <body>
-  <div class="app-container">
-    <!-- Left / Main Area: The Ludo Board -->
-    <main class="board-section">
-      <div id="board" class="ludo-board" aria-label="Ludo Board"></div>
-    </main>
-
-    <!-- Right / Control Panel: Turn info, Dice, and Player Controls -->
-    <aside class="ui-panel">
-      <header class="panel-header">
-        <h1>Ludo Master</h1>
-        <p id="status-message" class="status-message">Click Roll Dice to begin!</p>
-      </header>
-
-      <section class="dice-section">
-        <div id="dice" class="dice" role="button" tabindex="0" aria-label="Roll Dice">
-          <span id="dice-value">?</span>
+    <div id="app">
+        <!-- Lobby UI (Controlled by 3_lobby.js) -->
+        <div id="lobby-container">
+            <h1>Co-op Ludo Lobby</h1>
+            <p>Claim one of the 4 slots to start playing!</p>
+            <div id="slots-container"></div>
+            <button id="start-game-btn" style="display:none;">Start Game</button>
+            <button id="reset-game-btn">Reset Room</button>
         </div>
-        <button id="roll-btn" class="btn primary-btn">Roll Dice</button>
-      </section>
 
-      <section id="role-claim-panel" class="roles-section"></section>
-
-      <section class="players-section">
-        <h2>Players</h2>
-        <div id="player-list" class="player-list">
-          <!-- Populated dynamically by game.js -->
+        <!-- Game UI (Controlled by 5_mechanics.js) -->
+        <div id="game-container" style="display:none;">
+            <div id="hud">
+                <h2 id="turn-indicator">Waiting for turn...</h2>
+                <button id="roll-dice-btn">Roll Dice</button>
+                <span id="dice-result">-</span>
+            </div>
+            <div id="board"></div>
         </div>
-      </section>
+    </div>
 
-      <footer class="panel-footer">
-        <button id="reset-btn" class="btn secondary-btn">New Game</button>
-      </footer>
-    </aside>
-  </div>
-
-  <script src="roles.js"></script>
-  <script src="game.js"></script>
+    <!-- Firebase App & Database (Replace config in 5_mechanics.js) -->
+    <script type="module" src="3_lobby.js"></script>
+    <script type="module" src="4_logic.js"></script>
+    <script type="module" src="5_mechanics.js"></script>
 </body>
 </html>
