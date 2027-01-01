@@ -1,4 +1,11 @@
-export const AVAILABLE_TOKENS = ["A", "B", "C", "D", "E", "F"];
+// Update these filenames to match the images inside your /images folder
+export const AVAILABLE_TOKENS = [
+    { label: "Rocket", src: "images/p1.png" },
+    { label: "Shield", src: "images/p2.png" },
+    { label: "Fire",   src: "images/p3.png" },
+    { label: "Bolt",   src: "images/p4.png" }
+];
+
 export const SLOT_COLORS = ["red", "green", "yellow", "blue"];
 
 export function renderLobby(gameState, localSlotId, callbacks) {
@@ -13,7 +20,7 @@ export function renderLobby(gameState, localSlotId, callbacks) {
         if (slot && slot.claimed) {
             card.innerHTML = `
                 <h3>Slot ${index + 1} (${color.toUpperCase()})</h3>
-                <p style="font-size:24px">${slot.token}</p>
+                <img src="${slot.token}" alt="${slot.name}'s token" class="lobby-token-preview" />
                 <p><strong>${slot.name}</strong></p>
                 ${localSlotId === index ? `<p style="color:#2ecc71">(You)</p>` : `<p>Claimed</p>`}
             `;
@@ -21,15 +28,27 @@ export function renderLobby(gameState, localSlotId, callbacks) {
             card.innerHTML = `
                 <h3>Slot ${index + 1} (${color.toUpperCase()})</h3>
                 <input type="text" id="name-input-${index}" placeholder="Your Name" maxlength="12" /><br><br>
+                
+                <img id="token-preview-${index}" src="${AVAILABLE_TOKENS[0].src}" class="lobby-token-preview" alt="Token Preview" /><br>
                 <select id="token-select-${index}">
-                    ${AVAILABLE_TOKENS.map(t => `<option value="${t}">${t}</option>`).join("")}
+                    ${AVAILABLE_TOKENS.map(t => `<option value="${t.src}">${t.label}</option>`).join("")}
                 </select><br><br>
+                
                 <button id="claim-btn-${index}">Claim Slot</button>
             `;
+
             setTimeout(() => {
+                const selectEl = document.getElementById(`token-select-${index}`);
+                const previewEl = document.getElementById(`token-preview-${index}`);
+
+                // Update preview when player picks a different token
+                selectEl?.addEventListener("change", () => {
+                    previewEl.src = selectEl.value;
+                });
+
                 document.getElementById(`claim-btn-${index}`)?.addEventListener("click", () => {
                     const name = document.getElementById(`name-input-${index}`).value.trim() || `Player ${index + 1}`;
-                    const token = document.getElementById(`token-select-${index}`).value;
+                    const token = selectEl.value; // Stores the image path, e.g., "images/rocket.png"
                     callbacks.onClaimSlot(index, name, token, color);
                 });
             }, 0);
