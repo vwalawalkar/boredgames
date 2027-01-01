@@ -1,4 +1,4 @@
-export const AVAILABLE_TOKENS = ["🚀", "🛡️", "🔥", "⚡", "👑", "🍀"];
+export const AVAILABLE_TOKENS = ["A", "B", "C", "D", "E", "F"];
 export const SLOT_COLORS = ["red", "green", "yellow", "blue"];
 
 export function renderLobby(gameState, localSlotId, callbacks) {
