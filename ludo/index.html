@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludo Master</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Left / Main Area: The Ludo Board -->
+    <main class="board-section">
+      <div id="board" class="ludo-board" aria-label="Ludo Board"></div>
+    </main>
+
+    <!-- Right / Control Panel: Turn info, Dice, and Player Controls -->
+    <aside class="ui-panel">
+      <header class="panel-header">
+        <h1>Ludo Master</h1>
+        <p id="status-message" class="status-message">Click Roll Dice to begin!</p>
+      </header>
+
+      <section class="dice-section">
+        <div id="dice" class="dice" role="button" tabindex="0" aria-label="Roll Dice">
+          <span id="dice-value">?</span>
+        </div>
+        <button id="roll-btn" class="btn primary-btn">Roll Dice</button>
+      </section>
+
+      <section class="players-section">
+        <h2>Players</h2>
+        <div id="player-list" class="player-list">
+          <!-- Populated dynamically by game.js -->
+        </div>
+      </section>
+
+      <footer class="panel-footer">
+        <button id="reset-btn" class="btn secondary-btn">New Game</button>
+      </footer>
+    </aside>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
