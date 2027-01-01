@@ -1,4 +1,4 @@
-import { renderLobby } from "./3_lobby.js";
+import { renderLobby } from "./playerlobby.js";
 import {
     createInitialGameState,
     createPlayerTokens,
