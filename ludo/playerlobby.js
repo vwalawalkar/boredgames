@@ -1,65 +1,61 @@
-// Update these filenames to match the images inside your /images folder
-export const AVAILABLE_TOKENS = [
-    { label: "Rocket", src: "images/p1.png" },
-    { label: "Shield", src: "images/p2.png" },
-    { label: "Fire",   src: "images/p3.png" },
-    { label: "Bolt",   src: "images/p4.png" }
-];
+// playerlobby.js
+import { TOKEN_LIBRARY } from './playertokens.js';
 
-export const SLOT_COLORS = ["red", "green", "yellow", "blue"];
+export function renderLobby(container, state, localSlot, onClaim, onStartGame) {
+  container.innerHTML = '';
 
-export function renderLobby(gameState, localSlotId, callbacks) {
-    const container = document.getElementById("slots-container");
-    container.innerHTML = "";
+  const title = document.createElement('h2');
+  title.textContent = 'Claim a Slot (4 Players)';
+  container.appendChild(title);
 
-    SLOT_COLORS.forEach((color, index) => {
-        const slot = gameState.players[index];
-        const card = document.createElement("div");
-        card.className = "slot-card";
+  const takenTokens = state.slots.filter(s => s.claimed).map(s => s.tokenId);
 
-        if (slot && slot.claimed) {
-            card.innerHTML = `
-                <h3>Slot ${index + 1} (${color.toUpperCase()})</h3>
-                <img src="${slot.token}" alt="${slot.name}'s token" class="lobby-token-preview" />
-                <p><strong>${slot.name}</strong></p>
-                ${localSlotId === index ? `<p style="color:#2ecc71">(You)</p>` : `<p>Claimed</p>`}
-            `;
-        } else {
-            card.innerHTML = `
-                <h3>Slot ${index + 1} (${color.toUpperCase()})</h3>
-                <input type="text" id="name-input-${index}" placeholder="Your Name" maxlength="12" /><br><br>
-                
-                <img id="token-preview-${index}" src="${AVAILABLE_TOKENS[0].src}" class="lobby-token-preview" alt="Token Preview" /><br>
-                <select id="token-select-${index}">
-                    ${AVAILABLE_TOKENS.map(t => `<option value="${t.src}">${t.label}</option>`).join("")}
-                </select><br><br>
-                
-                <button id="claim-btn-${index}">Claim Slot</button>
-            `;
+  state.slots.forEach((slot, index) => {
+    const card = document.createElement('div');
+    card.className = 'slot-card';
 
-            setTimeout(() => {
-                const selectEl = document.getElementById(`token-select-${index}`);
-                const previewEl = document.getElementById(`token-preview-${index}`);
+    if (slot.claimed) {
+      const img = document.createElement('img');
+      const tokenObj = TOKEN_LIBRARY.find(t => t.id === slot.tokenId);
+      img.src = tokenObj ? tokenObj.src : '';
+      const info = document.createElement('span');
+      info.textContent = `Slot ${index + 1}: ${slot.name}` + (localSlot === index ? ' (You)' : '');
+      card.append(img, info);
+    } else if (localSlot === null) {
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.placeholder = `Player ${index + 1} name`;
 
-                // Update preview when player picks a different token
-                selectEl?.addEventListener("change", () => {
-                    previewEl.src = selectEl.value;
-                });
-
-                document.getElementById(`claim-btn-${index}`)?.addEventListener("click", () => {
-                    const name = document.getElementById(`name-input-${index}`).value.trim() || `Player ${index + 1}`;
-                    const token = selectEl.value; // Stores the image path, e.g., "images/rocket.png"
-                    callbacks.onClaimSlot(index, name, token, color);
-                });
-            }, 0);
+      const tokenSelect = document.createElement('select');
+      TOKEN_LIBRARY.forEach(t => {
+        if (!takenTokens.includes(t.id)) {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.label;
+          tokenSelect.appendChild(opt);
         }
-        container.appendChild(card);
-    });
+      });
 
-    const startBtn = document.getElementById("start-game-btn");
-    const claimedCount = gameState.players.filter(p => p && p.claimed).length;
-    startBtn.style.display = claimedCount >= 1 && gameState.status === "lobby" ? "inline-block" : "none";
-    startBtn.onclick = callbacks.onStartGame;
+      const claimBtn = document.createElement('button');
+      claimBtn.textContent = 'Claim Slot';
+      claimBtn.onclick = () => {
+        const name = nameInput.value.trim() || `Player ${index + 1}`;
+        onClaim(index, name, tokenSelect.value);
+      };
 
-    document.getElementById("reset-game-btn").onclick = callbacks.onResetGame;
+      card.append(nameInput, tokenSelect, claimBtn);
+    } else {
+      card.textContent = `Slot ${index + 1}: Open`;
+    }
+
+    container.appendChild(card);
+  });
+
+  const claimedCount = state.slots.filter(s => s.claimed).length;
+  const startBtn = document.createElement('button');
+  startBtn.textContent = `Start Game (${claimedCount}/4 ready)`;
+  startBtn.disabled = claimedCount < 1; // Set to < 4 if you want to require all 4
+  startBtn.style.marginTop = '12px';
+  startBtn.onclick = onStartGame;
+  container.appendChild(startBtn);
 }
