@@ -1,38 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Co-op Ludo</title>
-    <!-- File 1 & File 2 -->
-    <link rel="stylesheet" href="board.css">
-    <link rel="stylesheet" href="playertokens.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Co-op Ludo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Firebase SDK (Compat for simple script usage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 </head>
 <body>
-    <div id="app">
-        <!-- Lobby UI (Controlled by 3_lobby.js) -->
-        <div id="lobby-container">
-            <h1>Co-op Ludo Lobby</h1>
-            <p>Claim one of the 4 slots to start playing!</p>
-            <div id="slots-container"></div>
-            <button id="start-game-btn" style="display:none;">Start Game</button>
-            <button id="reset-game-btn">Reset Room</button>
-        </div>
+  <header>
+    <h1>Co-op Ludo</h1>
+    <button id="reset-game-btn" class="secondary">Reset / New Game</button>
+  </header>
 
-        <!-- Game UI (Controlled by 5_mechanics.js) -->
-        <div id="game-container" style="display:none;">
-            <div id="hud">
-                <h2 id="turn-indicator">Waiting for turn...</h2>
-                <button id="roll-dice-btn">Roll Dice</button>
-                <span id="dice-result">-</span>
-            </div>
-            <div id="board"></div>
-        </div>
-    </div>
+  <main>
+    <section id="lobby-container"></section>
 
-    <!-- Firebase App & Database (Replace config in 5_mechanics.js) -->
-    <script type="module" src="playerlobby.js"></script>
-    <script type="module" src="game.js"></script>
-    <script type="module" src="gamemechanics.js"></script>
+    <section id="game-area" class="hidden">
+      <div id="status-bar">
+        <span id="turn-indicator">Waiting...</span>
+        <div id="dice-area">
+          <span id="dice-result">-</span>
+          <button id="roll-btn">Roll Dice</button>
+        </div>
+      </div>
+      <div id="board-container"></div>
+    </section>
+  </main>
+
+  <script type="module" src="gamemechanics.js"></script>
 </body>
 </html>
