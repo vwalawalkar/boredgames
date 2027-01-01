@@ -274,3 +274,22 @@ resetBtn.addEventListener("click", initGame);
 
 // Start
 initGame();
+
+const roleManager = new window.LudoRoles.RoleManager({
+  containerId: "role-claim-panel",
+  onChange(roster) {
+    PLAYERS.forEach((p) => {
+      const entry = roster[p.id];
+      if (!entry) return;
+      p.isBot = entry.isBot;
+      p.name = entry.username.trim() || (p.id[0].toUpperCase() + p.id.slice(1));
+    });
+    if (typeof renderPlayerList === "function") {
+      renderPlayerList();
+    }
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  roleManager.mount();
+});
