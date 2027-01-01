@@ -237,3 +237,20 @@ body {
   color: var(--text-light);
   cursor: pointer;
 }
+
+.roles-section { margin-bottom: 0.5rem; }
+.role-claim-card { display: flex; flex-direction: column; gap: 0.6rem; }
+.role-claim-header { display: flex; justify-content: space-between; align-items: center; }
+.role-claim-header h2 { font-size: 1rem; color: var(--text-muted); }
+.role-feedback { font-size: 0.8rem; color: #38bdf8; min-height: 1rem; }
+.role-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+.role-row { background: #1e293b; border-radius: 8px; padding: 0.55rem 0.65rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.role-meta, .role-controls { display: flex; gap: 0.4rem; align-items: center; justify-content: space-between; }
+.role-badge { font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 4px; color: #0f172a; }
+.role-badge.red { background: var(--red); color: #fff; }
+.role-badge.green { background: var(--green); color: #fff; }
+.role-badge.yellow { background: var(--yellow); }
+.role-badge.blue { background: var(--blue); color: #fff; }
+.role-status { font-size: 0.75rem; color: var(--text-muted); }
+.role-username-input { flex: 1; min-width: 0; padding: 0.3rem 0.45rem; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: var(--text-light); font-size: 0.82rem; }
+.role-claim-btn, .role-release-btn { font-size: 0.75rem; padding: 0.3rem 0.5rem; border-radius: 4px; border: 1px solid #475569; background: #334155; color: var(--text-light); cursor: pointer; }
